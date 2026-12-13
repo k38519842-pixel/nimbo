@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="theme-color" content="#6750A4"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nimbo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<style>
+:root{--p:#6750A4;--op:#fff;--pc:#EADDFF;--opc:#21005D;--s:#FEF7FF;--sc:#F3EDF7;--sch:#ECE6F0;--on:#1D1B20;--ov:#49454F;--ol:#CAC4D0;--sec:#E8DEF8;--ok:#2E7D32}
+@media(prefers-color-scheme:dark){:root{--p:#D0BCFF;--op:#381E72;--pc:#4F378B;--opc:#EADDFF;--s:#141218;--sc:#211F26;--sch:#2B2930;--on:#E6E0E9;--ov:#CAC4D0;--ol:#49454F;--sec:#4A4458;--ok:#81C784}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:400 15px/1.4 Roboto,system-ui,sans-serif;background:var(--s);color:var(--on)}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.ib{width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--ov)}.ib:hover{background:var(--sch)}
+#auth{height:100%;display:grid;place-items:center;padding:16px}
+.card{width:100%;max-width:400px;background:var(--sc);border-radius:28px;padding:32px;display:grid;gap:14px}
+.logo{font:600 34px/1 system-ui;color:var(--p);letter-spacing:-1px}.card p{color:var(--ov)}
+.fld{height:56px;border:1px solid var(--ol);border-radius:12px;padding:0 16px;background:transparent;width:100%}.fld:focus{outline:2px solid var(--p);border-color:transparent}
+.btn{height:40px;border-radius:20px;padding:0 24px;background:var(--p);color:var(--op);font-weight:500}.btn.t{background:none;color:var(--p)}
+#err{color:#B3261E;min-height:1em;font-size:13px}
+#app{height:100%;display:grid;grid-template-columns:min(380px,100%) 1fr}
+aside{background:var(--sc);display:flex;flex-direction:column;min-height:0;position:relative;border-radius:0 28px 28px 0}
+.top{display:flex;align-items:center;gap:4px;padding:14px 16px 8px}.top .logo{font-size:24px;flex:1}
+.sr{margin:4px 16px 8px;height:48px;border-radius:24px;background:var(--sch);border:0;padding:0 20px}
+#list,#plist{overflow:auto;flex:1;padding:0 8px}
+.it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;cursor:pointer}.it:hover{background:var(--sch)}.it.on{background:var(--sec)}
+.tx{flex:1;min-width:0;display:grid}.tx span{color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.it small{color:var(--ov);font-size:12px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:500;font-size:18px;flex:none;position:relative}
+.av.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--sc)}
+.fab{position:absolute;right:20px;bottom:20px;width:56px;height:56px;border-radius:16px;background:var(--pc);color:var(--opc);font-size:22px;box-shadow:0 3px 8px #0003}
+.empty{padding:24px;color:var(--ov);text-align:center}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{display:flex;align-items:center;gap:12px;padding:12px 16px}.hd .tx span{font-size:12px}.hd .tx span.on{color:var(--ok)}
+#box{flex:1;overflow:auto;padding:8px 16px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:min(75%,520px);padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--sch);align-self:flex-start;position:relative;word-break:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--pc);color:var(--opc);border-radius:18px 18px 4px 18px}
+.m small{display:block;font-size:11px;opacity:.7;text-align:right}
+.act{display:none;position:absolute;top:-14px;right:8px;background:var(--sc);border-radius:12px;padding:0 4px;box-shadow:0 1px 4px #0003}.m:hover .act,.m.sel .act{display:flex}.act a{padding:2px 6px;cursor:pointer}
+.ph{flex:1;display:grid;place-items:center;color:var(--ov);text-align:center;padding:24px}
+#f{display:flex;gap:8px;padding:8px 16px 16px;align-items:center}#f .fld{height:48px;border-radius:24px;background:var(--sch);border:0;flex:1}
+#send{width:48px;height:48px;border-radius:50%;background:var(--p);color:var(--op);font-size:20px}
+#ed{padding:4px 24px;color:var(--p);font-size:13px}#emo{display:flex;flex-wrap:wrap;gap:2px;padding:0 16px}#emo button{font-size:22px;padding:4px}
+dialog{border:0;border-radius:28px;background:var(--sc);color:var(--on);width:min(400px,92vw);height:min(560px,80vh);padding:0}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
+#back{display:none}
+@media(max-width:800px){#app{grid-template-columns:1fr}aside{border-radius:0}main{display:none}#app.chat aside{display:none}#app.chat main{display:flex}#back{display:block}}
+</style></head><body>
+<div id="setup" hidden style="height:100%;display:grid;place-items:center;padding:16px"><div class="card"><div class="logo">Nimbo</div><p>Один раз вставьте ключи Firebase: Project settings → Your apps → firebaseConfig. Скопируйте блок целиком.</p><textarea id="scfg" class="fld" style="height:150px;padding:12px;font:13px monospace" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., appId: ... };"></textarea><div id="serr" style="color:#B3261E;min-height:1em;font-size:13px"></div><button id="sgo" class="btn">Сохранить и начать</button></div></div>
+<div id="auth" hidden><div class="card"><div class="logo">Nimbo</div><p id="sub">Войдите, чтобы писать людям</p>
+<input id="nm" class="fld" placeholder="Имя" hidden><input id="tel" class="fld" type="tel" placeholder="Номер телефона, например +49 151 2345678" hidden autocomplete="tel"><input id="em" class="fld" placeholder="Логин (латиницей, цифры, _ .)" autocapitalize="off" autocomplete="username"><input id="pw" class="fld" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+<div id="err"></div><button id="go" class="btn">Войти</button><button id="sw" class="btn t">Создать аккаунт</button></div></div>
+<div id="app" hidden><aside><div class="top"><div class="logo">Nimbo</div><button class="ib" id="inv" title="Ссылка-приглашение">🔗</button><button class="ib" id="out" title="Выйти">⎋</button></div>
+<input id="q" class="sr fld" placeholder="Поиск: имя, логин или номер"><div id="list"></div><button class="fab" id="new" title="Новый чат">✎</button></aside>
+<main><div id="ph" class="ph">Выберите чат или найдите человека через ✎</div>
+<div id="ch" hidden style="display:none;flex-direction:column;flex:1;min-height:0"><div class="hd"><button class="ib" id="back">←</button><span id="hav"></span><div class="tx"><b id="hn"></b><span id="hs"></span></div></div>
+<div id="box"></div><div id="emo" hidden></div><div id="ed" hidden>Редактирование сообщения · <a id="ced" style="cursor:pointer">отмена</a></div>
+<form id="f"><button type="button" class="ib" id="eb">☺</button><input id="t" class="fld" placeholder="Сообщение" autocomplete="off"><button id="send">➤</button></form></div></main></div>
+<dialog id="dlg"><div class="top"><div class="logo" style="font-size:20px">Люди в Nimbo</div><button class="ib" id="x">✕</button></div><input id="pq" class="sr fld" placeholder="Найти по имени или @логину"><div id="plist"></div></dialog>
+<script>
+// Ключи можно вставить прямо здесь (или их подставит GitHub), либо один раз в окне настройки при первом запуске.
+let CFG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT",appId:"YOUR_APP_ID"};
+const G=id=>document.getElementById(id),pick=o=>({apiKey:o.apiKey,authDomain:o.authDomain||o.projectId+'.firebaseapp.com',projectId:o.projectId,appId:o.appId});
+if(CFG.apiKey.startsWith('YOUR_'))try{
+ const h=location.hash.match(/#k=([^&]+)/);let sv=JSON.parse(localStorage.getItem('nimbo_cfg')||'null');
+ if(!(sv&&sv.apiKey)&&h){const j=JSON.parse(atob(h[1]));if(j.apiKey&&j.projectId&&j.appId){sv=pick(j);localStorage.setItem('nimbo_cfg',JSON.stringify(sv))}}
+ if(h)history.replaceState(null,'',location.pathname+location.search);
+ if(sv&&sv.apiKey)CFG=sv}catch(e){}
+if(CFG.apiKey.startsWith('YOUR_')){G('setup').hidden=false;
+ G('sgo').onclick=()=>{const t=G('scfg').value,g=k=>{const m=t.match(new RegExp(k+`\\s*[:=]\\s*["']([^"']+)["']`));return m&&m[1]};
+ const c={apiKey:g('apiKey'),authDomain:g('authDomain'),projectId:g('projectId'),appId:g('appId')};
+ if(!c.apiKey||!c.projectId||!c.appId){G('serr').textContent='Не нашёл ключи. Скопируйте блок firebaseConfig целиком.';return}
+ localStorage.setItem('nimbo_cfg',JSON.stringify(pick(c)));location.reload()};
+ throw new Error('setup')}
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),est={serverTimestamps:'estimate'};
+let me,peers={},chats=[],cur=null,unM,editId=null,reg=false,unsub=[],hb,msgs={};
+const hue=s=>Math.abs([...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0))%360;
+const match=(u,q)=>{const d=q.replace(/\D/g,'');return((u.name||'')+(u.login||'')).toLowerCase().includes(q)||(d.length>2&&(u.phone||'').includes(d))};
+const online=u=>u.lastSeen&&Date.now()-u.lastSeen.toMillis()<70000;
+const av=u=>`<div class="av ${online(u)?'on':''}" style="background:hsl(${hue(u.id)} 45% 42%)">${esc((u.name||'?')[0].toUpperCase())}</div>`;
+const err=t=>$('#err').textContent=t;
+$('#sw').onclick=()=>{reg=!reg;$('#nm').hidden=!reg;$('#tel').hidden=!reg;$('#go').textContent=reg?'Зарегистрироваться':'Войти';$('#sw').textContent=reg?'У меня уже есть аккаунт':'Создать аккаунт';err('')};
+const ERR={'auth/invalid-credential':'Неверный логин или пароль','auth/user-not-found':'Неверный логин или пароль','auth/wrong-password':'Неверный логин или пароль','auth/email-already-in-use':'Этот логин уже занят','auth/weak-password':'Пароль слишком короткий (от 6 символов)','auth/network-request-failed':'Нет соединения с интернетом','auth/too-many-requests':'Слишком много попыток, подождите немного'};
+$('#go').onclick=async()=>{err('');try{const l=$('#em').value.trim().toLowerCase(),p=$('#pw').value;
+if(!/^[a-z0-9_.]{3,20}$/.test(l))return err('Логин: 3–20 символов, латиница, цифры, _ и .');
+const e=l+'@nimbo.chat';
+if(reg){const n=$('#nm').value.trim();if(!n)return err('Введите имя');const ph=$('#tel').value.replace(/\D/g,'');if(ph.length<10||ph.length>15)return err('Введите номер телефона (10–15 цифр)');const c=await auth.createUserWithEmailAndPassword(e,p);
+await db.doc('users/'+c.user.uid).set({name:n,login:l,phone:ph,lastSeen:TS()},{merge:true})}else await auth.signInWithEmailAndPassword(e,p)}catch(x){err(ERR[x.code]||x.message)}};
+$('#out').onclick=()=>auth.signOut();
+$('#inv').onclick=()=>{const l=location.href.split('#')[0]+'#k='+btoa(JSON.stringify(pick(CFG)));const ok=()=>alert('Ссылка-приглашение скопирована. Отправьте её друзьям: по ней приложение само подхватит ключи. Работает, когда Nimbo размещён в интернете.');
+(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(ok,()=>prompt('Скопируйте ссылку:',l))};
+auth.onAuthStateChanged(u=>{me=u;$('#auth').hidden=!!u;$('#app').hidden=!u;
+unsub.forEach(f=>f());unsub=[];clearInterval(hb);if(unM)unM();cur=null;if(!u)return;
+const beat=()=>db.doc('users/'+u.uid).set({lastSeen:TS()},{merge:true});beat();hb=setInterval(beat,30000);
+unsub=[db.collection('users').onSnapshot(s=>{peers={};s.forEach(d=>peers[d.id]={id:d.id,...d.data()});drawList();drawHead();drawPeople()}),
+db.collection('chats').where('members','array-contains',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>({id:d.id,...d.data(est)}));drawList()})]});
+function drawList(){if(!me)return;const q=$('#q').value.toLowerCase();
+const it=chats.map(c=>{const id=c.members.find(x=>x!=me.uid)||me.uid;return{c,p:peers[id]||{id,name:'…'}}}).filter(x=>match(x.p,q))
+.sort((a,b)=>(b.c.lastAt?.toMillis?.()||0)-(a.c.lastAt?.toMillis?.()||0));
+$('#list').innerHTML=it.map(({c,p})=>`<div class="it ${cur&&cur.id==c.id?'on':''}" data-p="${p.id}">${av(p)}<div class="tx"><b>${esc(p.name)}</b><span>${esc(c.last||'')}</span></div><small>${c.lastAt?fmt(c.lastAt.toDate()):''}</small></div>`).join('')||'<p class="empty">Чатов пока нет. Нажмите ✎ и выберите человека.</p>'}
+function drawPeople(){const q=$('#pq').value.toLowerCase(),l=Object.values(peers).filter(u=>u.id!=me?.uid&&match(u,q));
+$('#plist').innerHTML=l.map(p=>`<div class="it" data-p="${p.id}">${av(p)}<div class="tx"><b>${esc(p.name)}</b><span>@${esc(p.login||'')} · ${online(p)?'в сети':'не в сети'}</span></div></div>`).join('')||'<p class="empty">Никого не нашли. Пригласите друзей зарегистрироваться.</p>'}
+function drawHead(){if(!cur)return;const p=peers[cur.pid]||{id:cur.pid,name:'…'};$('#hav').innerHTML=av(p);$('#hn').textContent=p.name;
+const s=$('#hs');s.className=online(p)?'on':'';s.textContent=online(p)?'в сети':p.lastSeen?'был(а) в '+fmt(p.lastSeen.toDate()):''}
+$('#q').oninput=drawList;$('#pq').oninput=drawPeople;
+$('#list').onclick=e=>{const i=e.target.closest('.it');i&&open(i.dataset.p)};
+$('#plist').onclick=e=>{const i=e.target.closest('.it');if(i){$('#dlg').close();open(i.dataset.p)}};
+$('#new').onclick=()=>{$('#pq').value='';drawPeople();$('#dlg').showModal()};$('#x').onclick=()=>$('#dlg').close();
+$('#back').onclick=()=>{$('#app').classList.remove('chat')};
+function open(pid){const id=[me.uid,pid].sort().join('_');cur={id,pid};if(unM)unM();editId=null;$('#ed').hidden=true;
+$('#app').classList.add('chat');$('#ph').hidden=true;$('#ch').style.display='flex';drawHead();drawList();
+unM=db.collection('chats/'+id+'/msgs').orderBy('at').limit(300).onSnapshot(s=>{msgs={};const b=$('#box');
+b.innerHTML=s.docs.map(d=>{const m=d.data(est);msgs[d.id]=m;const me_=m.from==me.uid;
+return `<div class="m ${me_?'me':''}" data-id="${d.id}">${esc(m.text)}<small>${m.at?fmt(m.at.toDate()):''}${m.edited?' · изменено':''}</small>${me_?'<span class="act"><a data-a="e">✎</a><a data-a="d">🗑</a></span>':''}</div>`}).join('');b.scrollTop=b.scrollHeight});$('#t').focus()}
+$('#box').onclick=async e=>{const m=e.target.closest('.m');if(!m)return;const a=e.target.dataset.a,id=m.dataset.id;
+if(!a){document.querySelectorAll('.m.sel').forEach(x=>x!=m&&x.classList.remove('sel'));m.classList.toggle('sel');return}
+if(a=='d'&&confirm('Удалить сообщение?'))db.doc(`chats/${cur.id}/msgs/${id}`).delete();
+if(a=='e'){editId=id;$('#t').value=msgs[id].text;$('#ed').hidden=false;$('#t').focus()}};
+$('#ced').onclick=()=>{editId=null;$('#t').value='';$('#ed').hidden=true};
+$('#f').onsubmit=async e=>{e.preventDefault();const t=$('#t').value.trim();if(!t||!cur)return;$('#t').value='';const r=db.collection(`chats/${cur.id}/msgs`);
+if(editId){const i=editId;editId=null;$('#ed').hidden=true;return r.doc(i).update({text:t,edited:true})}
+const b=db.batch();b.set(r.doc(),{from:me.uid,text:t,at:TS()});
+b.set(db.doc('chats/'+cur.id),{members:[me.uid,cur.pid],last:t,lastAt:TS()},{merge:true});await b.commit()};
+$('#emo').innerHTML=['😀','😂','😍','😉','😎','🥳','👍','🙏','❤️','🔥','🎉','😢'].map(x=>`<button type="button">${x}</button>`).join('');
+$('#eb').onclick=()=>$('#emo').hidden=!$('#emo').hidden;
+$('#emo').onclick=e=>{if(e.target.tagName=='BUTTON'){$('#t').value+=e.target.textContent;$('#t').focus()}};
+</script></body></html>
