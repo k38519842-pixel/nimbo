@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="theme-color" content="#6750A4"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nimbo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<style>
+:root{--p:#6750A4;--op:#fff;--pc:#EADDFF;--opc:#21005D;--s:#FEF7FF;--sc:#F3EDF7;--sch:#ECE6F0;--on:#1D1B20;--ov:#49454F;--ol:#CAC4D0;--sec:#E8DEF8;--ok:#2E7D32}
+@media(prefers-color-scheme:dark){:root{--p:#D0BCFF;--op:#381E72;--pc:#4F378B;--opc:#EADDFF;--s:#141218;--sc:#211F26;--sch:#2B2930;--on:#E6E0E9;--ov:#CAC4D0;--ol:#49454F;--sec:#4A4458;--ok:#81C784}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:400 15px/1.4 Roboto,system-ui,sans-serif;background:var(--s);color:var(--on)}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.ib{width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--ov)}.ib:hover{background:var(--sch)}
+#auth{height:100%;display:grid;place-items:center;padding:16px}
+.card{width:100%;max-width:400px;background:var(--sc);border-radius:28px;padding:32px;display:grid;gap:14px}
+.logo{font:600 34px/1 system-ui;color:var(--p);letter-spacing:-1px}.card p{color:var(--ov)}
+.fld{height:56px;border:1px solid var(--ol);border-radius:12px;padding:0 16px;background:transparent;width:100%}.fld:focus{outline:2px solid var(--p);border-color:transparent}
+.btn{height:40px;border-radius:20px;padding:0 24px;background:var(--p);color:var(--op);font-weight:500}.btn.t{background:none;color:var(--p)}
+#err{color:#B3261E;min-height:1em;font-size:13px}
+#app{height:100%;display:grid;grid-template-columns:min(380px,100%) 1fr}
+aside{background:var(--sc);display:flex;flex-direction:column;min-height:0;position:relative;border-radius:0 28px 28px 0}
+.top{display:flex;align-items:center;gap:4px;padding:14px 16px 8px}.top .logo{font-size:24px;flex:1}
+.sr{margin:4px 16px 8px;height:48px;border-radius:24px;background:var(--sch);border:0;padding:0 20px}
+#list,#plist{overflow:auto;flex:1;padding:0 8px}
+.it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;cursor:pointer}.it:hover{background:var(--sch)}.it.on{background:var(--sec)}
+.tx{flex:1;min-width:0;display:grid}.tx span{color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.it small{color:var(--ov);font-size:12px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:500;font-size:18px;flex:none;position:relative}
+.av.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--sc)}
+.fab{position:absolute;right:20px;bottom:20px;width:56px;height:56px;border-radius:16px;background:var(--pc);color:var(--opc);font-size:22px;box-shadow:0 3px 8px #0003}
+.empty{padding:24px;color:var(--ov);text-align:center}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{display:flex;align-items:center;gap:12px;padding:12px 16px}.hd .tx span{font-size:12px}.hd .tx span.on{color:var(--ok)}
+#box{flex:1;overflow:auto;padding:8px 16px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:min(75%,520px);padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--sch);align-self:flex-start;position:relative;word-break:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--pc);color:var(--opc);border-radius:18px 18px 4px 18px}
+.m small{display:block;font-size:11px;opacity:.7;text-align:right}
+.act{display:none;position:absolute;top:-14px;right:8px;background:var(--sc);border-radius:12px;padding:0 4px;box-shadow:0 1px 4px #0003}.m:hover .act,.m.sel .act{display:flex}.act a{padding:2px 6px;cursor:pointer}
+.ph{flex:1;display:grid;place-items:center;color:var(--ov);text-align:center;padding:24px}
+#f{display:flex;gap:8px;padding:8px 16px 16px;align-items:center}#f .fld{height:48px;border-radius:24px;background:var(--sch);border:0;flex:1}
+#send{width:48px;height:48px;border-radius:50%;background:var(--p);color:var(--op);font-size:20px}
+#ed{padding:4px 24px;color:var(--p);font-size:13px}#emo{display:flex;flex-wrap:wrap;gap:2px;padding:0 16px}#emo button{font-size:22px;padding:4px}
+dialog{border:0;border-radius:28px;background:var(--sc);color:var(--on);width:min(400px,92vw);height:min(560px,80vh);padding:0}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
+#back{display:none}
+@media(max-width:800px){#app{grid-template-columns:1fr}aside{border-radius:0}main{display:none}#app.chat aside{display:none}#app.chat main{display:flex}#back{display:block}}
+</style></head><body>
+<div id="setup" hidden style="height:100%;display:grid;place-items:center;padding:16px"><div class="card"><div class="logo">Nimbo</div><p>Один раз вставьте ключи Firebase: Project settings → Your apps → firebaseConfig. Скопируйте блок целиком.</p><textarea id="scfg" class="fld" style="height:150px;padding:12px;font:13px monospace" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., appId: ... };"></textarea><div id="serr" style="color:#B3261E;min-height:1em;font-size:13px"></div><button id="sgo" class="btn">Сохранить и начать</button></div></div>
+<div id="auth" hidden><div class="card"><div class="logo">Nimbo</div><p id="sub">Войдите, чтобы писать людям</p>
+<input id="nm" class="fld" placeholder="Имя" hidden><input id="tel" class="fld" type="tel" placeholder="Номер телефона, например +49 151 2345678" hidden autocomplete="tel"><input id="em" class="fld" placeholder="Логин (латиницей, цифры, _ .)" autocapitalize="off" autocomplete="username"><input id="pw" class="fld" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+<div id="err"></div><button id="go" class="btn">Войти</button><button id="sw" class="btn t">Создать аккаунт</button></div></div>
+<style>
+body{font-size:var(--fs,15px)}
+.m{border-radius:var(--rad,18px) var(--rad,18px) var(--rad,18px) 4px}.m.me{border-radius:var(--rad,18px) var(--rad,18px) 4px var(--rad,18px)}
+.cmp .m{padding:4px 10px}.nt .m small{display:none}
+.nav{display:flex;border-top:1px solid var(--ol);padding:4px}.nav button{flex:1;padding:6px 0;font-size:11px;color:var(--ov);border-radius:12px;display:grid;justify-items:center}.nav button b{font-size:18px;font-weight:400}.nav .on{color:var(--p);background:var(--sec)}
+.fab{bottom:76px}#pn{flex:1;overflow:auto;padding:16px;display:none}#pn h4{margin:18px 0 4px;color:var(--p)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ol)}.row>span{flex:1}
+.fld.s{height:44px;margin:4px 0}textarea.fld{height:80px;padding:12px;resize:none}input[type=checkbox],input[type=range]{accent-color:var(--p)}input[type=checkbox]{width:20px;height:20px}
+.av.big{width:96px;height:96px;font-size:40px;margin:auto}.bk{display:none}.vf{color:var(--p);font-style:normal;font-size:12px}
+.btn{margin:4px 4px 4px 0}.btn.d{background:#B3261E;color:#fff}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.cd{background:var(--sch);border-radius:16px;padding:14px;display:grid}.cd b{font-size:24px;color:var(--p)}.cd span{font-size:12px;color:var(--ov)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs .btn{height:34px;padding:0 14px;font-size:13px}
+.ac a{cursor:pointer;padding:4px;font-size:16px}pre{white-space:pre-wrap;font-size:11px;background:var(--sch);padding:10px;border-radius:12px;max-height:240px;overflow:auto}
+#tt{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--on);color:var(--s);padding:10px 18px;border-radius:20px;z-index:99}
+@media(max-width:800px){.bk{display:inline-block}}
+</style>
+<div id="gate" hidden style="position:fixed;inset:0;background:var(--s);display:grid;place-items:center;text-align:center;padding:24px;z-index:20"><div><div class="logo">Nimbo</div><p id="gt" style="margin:12px"></p><button class="btn" onclick="auth.signOut()">Выйти</button></div></div>
+<div id="app" hidden><aside><div class="top"><div class="logo">Nimbo</div><button class="ib" id="inv" title="Ссылка-приглашение">🔗</button><button class="ib" id="out" title="Выйти">⎋</button></div>
+<input id="q" class="sr fld" placeholder="Поиск: имя, логин или номер"><div id="list"></div><button class="fab" id="new" title="Новое">✎</button>
+<nav class="nav"><button data-t="chats" class="on"><b>💬</b>Чаты</button><button data-t="contacts"><b>📇</b>Контакты</button><button data-t="profile"><b>👤</b>Профиль</button><button data-t="settings"><b>⚙</b>Настройки</button><button data-t="admin" hidden><b>🛡</b>Админ</button></nav></aside>
+<main><div id="bn" hidden style="background:var(--pc);color:var(--opc);padding:8px 16px;font-size:13px"></div><div id="ph" class="ph">Выберите чат или найдите человека по имени или номеру</div><div id="pn"></div>
+<div id="ch" style="display:none;flex-direction:column;flex:1;min-height:0"><div class="hd" style="cursor:pointer"><button class="ib" id="back">←</button><span id="hav"></span><div class="tx"><b id="hn"></b><span id="hs"></span></div></div>
+<div id="box"></div><div id="emo" hidden></div><div id="ed" hidden>Редактирование сообщения · <a id="ced" style="cursor:pointer">отмена</a></div><p id="np" class="empty" hidden>Писать здесь могут только администраторы</p>
+<form id="f"><button type="button" class="ib" id="eb">☺</button><input id="t" class="fld" placeholder="Сообщение" autocomplete="off"><button id="send">➤</button></form></div></main></div>
+<dialog id="dlg"><div id="dc" style="display:flex;flex-direction:column;flex:1;min-height:0"></div></dialog>
+<script>
+// Ключи можно вставить прямо здесь (или их подставит GitHub), либо один раз в окне настройки при первом запуске.
+let CFG={apiKey:"AIzaSyClEUfBPR0zsDe6XGOMqtyWaWIo9Ntp33k",authDomain:"nimbo-chat.firebaseapp.com",projectId:"nimbo-chat",appId:"1:963472019104:web:aa461cdd822001126e03c5"};
+const G=id=>document.getElementById(id),pick=o=>({apiKey:o.apiKey,authDomain:o.authDomain||o.projectId+'.firebaseapp.com',projectId:o.projectId,appId:o.appId});
+if(CFG.apiKey.startsWith('YOUR_'))try{
+ const h=location.hash.match(/#k=([^&]+)/);let sv=JSON.parse(localStorage.getItem('nimbo_cfg')||'null');
+ if(!(sv&&sv.apiKey)&&h){const j=JSON.parse(atob(h[1]));if(j.apiKey&&j.projectId&&j.appId){sv=pick(j);localStorage.setItem('nimbo_cfg',JSON.stringify(sv))}}
+ if(h)history.replaceState(null,'',location.pathname+location.search);
+ if(sv&&sv.apiKey)CFG=sv}catch(e){}
+if(CFG.apiKey.startsWith('YOUR_')){G('setup').hidden=false;
+ G('sgo').onclick=()=>{const t=G('scfg').value,g=k=>{const m=t.match(new RegExp(k+`\\s*[:=]\\s*["']([^"']+)["']`));return m&&m[1]};
+ const c={apiKey:g('apiKey'),authDomain:g('authDomain'),projectId:g('projectId'),appId:g('appId')};
+ if(!c.apiKey||!c.projectId||!c.appId){G('serr').textContent='Не нашёл ключи. Скопируйте блок firebaseConfig целиком.';return}
+ localStorage.setItem('nimbo_cfg',JSON.stringify(pick(c)));location.reload()};
+ throw new Error('setup')}
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DS={theme:'auto',accent:'#6750A4',fs:15,rad:18,time:1,compact:0,sound:1,bg:'',h24:1,cd:1};
+let S={...DS};try{Object.assign(S,JSON.parse(localStorage.getItem('nimbo_s')))}catch(e){}
+const est={serverTimestamps:'estimate'},fmt=d=>d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',hour12:!S.h24});
+const LT={'--p':'#6750A4','--op':'#fff','--pc':'#EADDFF','--opc':'#21005D','--s':'#FEF7FF','--sc':'#F3EDF7','--sch':'#ECE6F0','--on':'#1D1B20','--ov':'#49454F','--ol':'#CAC4D0','--sec':'#E8DEF8','--ok':'#2E7D32'},
+DK={'--p':'#D0BCFF','--op':'#381E72','--pc':'#4F378B','--opc':'#EADDFF','--s':'#141218','--sc':'#211F26','--sch':'#2B2930','--on':'#E6E0E9','--ov':'#CAC4D0','--ol':'#49454F','--sec':'#4A4458','--ok':'#81C784'};
+function applyS(){const d=S.theme=='dark'||(S.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches),r=document.documentElement.style,T_=d?DK:LT;for(const k in T_)r.setProperty(k,T_[k]);
+if(S.accent&&S.accent.toLowerCase()!='#6750a4'){r.setProperty('--p',S.accent);r.setProperty('--op','#fff');r.setProperty('--pc',`color-mix(in srgb,${S.accent} 30%,${T_['--s']})`);r.setProperty('--sec',`color-mix(in srgb,${S.accent} 20%,${T_['--sc']})`)}
+r.setProperty('--fs',S.fs+'px');r.setProperty('--rad',S.rad+'px');document.body.className=(S.compact?'cmp ':'')+(S.time?'':'nt ');const b=$('#box');b&&(b.style.background=S.bg)}
+applyS();
+const AU=firebase.firestore.FieldValue.arrayUnion,AR=firebase.firestore.FieldValue.arrayRemove,DEL=firebase.firestore.FieldValue.delete;
+let me,peers={},chats=[],pub=[],ct={},cfg={},adm=false,admSet=new Set(),allC=[],admL,cur=null,unM,editId=null,reg=false,unsub=[],hb,msgs={},tab='chats',as='ov',lastSend=0,first=1;
+const RULES=`rules_version='2';
+service cloud.firestore{match /databases/{db}/documents{
+ function ok(){return request.auth!=null}
+ function adm(){return ok()&&exists(/databases/$(db)/documents/admins/$(request.auth.uid))}
+ match /admins/{u}{allow read:if ok();allow write:if adm()||(request.auth.uid==u&&!exists(/databases/$(db)/documents/meta/owner))}
+ match /meta/{d}{allow read:if true;allow create:if ok()&&d=='owner'&&!exists(/databases/$(db)/documents/meta/owner);allow write:if adm()}
+ match /users/{u}{allow read:if ok();allow create:if request.auth.uid==u;
+  allow update:if adm()||(request.auth.uid==u&&!request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned','verified']));
+  allow delete:if adm()||request.auth.uid==u;
+  match /contacts/{c}{allow read,write:if request.auth.uid==u}}
+ match /chats/{c}{allow read,write:if ok();match /msgs/{m}{allow read,write:if ok()}}
+}}`;
+const hue=s=>Math.abs([...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0))%360,err=t=>$('#err').textContent=t;
+const T=t=>{let e=$('#tt');if(!e){e=document.createElement('div');e.id='tt';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e.h);e.h=setTimeout(()=>e.hidden=true,2500)};
+const nm=u=>ct[u.id]||u.name||'…',vb=u=>u.verified?' <i class="vf">✔</i>':'';
+const online=u=>!u.hideSeen&&u.lastSeen&&Date.now()-u.lastSeen.toMillis()<70000;
+const av=(u,c='')=>`<div class="av ${c} ${online(u)?'on':''}" style="background:${u.photo?`center/cover url('${u.photo}')`:`hsl(${u.hue??hue(u.id)} 45% 42%)`}">${u.photo?'':esc((u.name||'?')[0].toUpperCase())}</div>`;
+const match=(u,q)=>{if(!q)return true;const d=q.replace(/\D/g,'');return(nm(u)+(u.name||'')+(u.login||'')).toLowerCase().includes(q)||(d.length>2&&!u.hidePhone&&(u.phone||'').includes(d))};
+const G_=()=>cur&&chats.find(c=>c.id==cur.id&&c.type),isGA=g=>g.owner==me.uid||(g.admins||[]).includes(me.uid)||adm,canPost=g=>g.post!='admins'||isGA(g);
+const beep=()=>{if(!S.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.05;o.start();o.stop(a.currentTime+.12)}catch(e){}};
+function pickImg(cb,sz=160){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=sz;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,sz,sz);cb(c.toDataURL('image/jpeg',.8))};im.src=URL.createObjectURL(f)};i.click()}
+function view(v){$('#ph').hidden=v!='ph';$('#ch').style.display=v=='ch'?'flex':'none';$('#pn').style.display=v=='pn'?'block':'none'}
+const goBack=()=>$('#app').classList.remove('chat');
+const PN=(t,b)=>{$('#pn').innerHTML=`<div style="max-width:560px;margin:auto"><div class="hd" style="padding:0 0 12px"><button class="ib bk" onclick="goBack()">←</button><h2 style="font-weight:500">${t}</h2></div>${b}</div>`;view('pn');$('#app').classList.add('chat')};
+function D(t,h){$('#dc').innerHTML=`<div class="top"><div class="logo" style="font-size:20px">${t}</div><button class="ib" onclick="$('#dlg').close()">✕</button></div>`+h;$('#dlg').showModal()}
+// ---- auth
+$('#sw').onclick=()=>{reg=!reg;$('#nm').hidden=!reg;$('#tel').hidden=!reg;$('#go').textContent=reg?'Зарегистрироваться':'Войти';$('#sw').textContent=reg?'У меня уже есть аккаунт':'Создать аккаунт';err('')};
+const ERR={'auth/invalid-credential':'Неверный логин или пароль','auth/user-not-found':'Неверный логин или пароль','auth/wrong-password':'Неверный логин или пароль','auth/email-already-in-use':'Этот логин уже занят','auth/weak-password':'Пароль слишком короткий (от 6 символов)','auth/network-request-failed':'Нет соединения с интернетом','auth/too-many-requests':'Слишком много попыток, подождите немного'};
+$('#go').onclick=async()=>{err('');try{const l=$('#em').value.trim().toLowerCase(),p=$('#pw').value;
+if(!/^[a-z0-9_.]{3,20}$/.test(l))return err('Логин: 3–20 символов, латиница, цифры, _ и .');const e=l+'@nimbo.chat';
+if(reg){const n=$('#nm').value.trim();if(!n)return err('Введите имя');const ph=$('#tel').value.replace(/\D/g,'');if(ph.length<10||ph.length>15)return err('Введите номер телефона (10–15 цифр)');
+const cf=await db.doc('meta/config').get().then(d=>d.data()||{},()=>({}));if(cf.regClosed)return err('Регистрация закрыта администратором');
+const c=await auth.createUserWithEmailAndPassword(e,p);await db.doc('users/'+c.user.uid).set({name:n,login:l,phone:ph,bio:'',lastSeen:TS(),createdAt:TS()},{merge:true})}else await auth.signInWithEmailAndPassword(e,p)}catch(x){err(ERR[x.code]||x.message)}};
+$('#out').onclick=()=>auth.signOut();
+$('#inv').onclick=()=>{const l=location.href.split('#')[0]+'#k='+btoa(JSON.stringify(pick(CFG)));const ok=()=>T('Ссылка-приглашение скопирована');(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(ok,()=>prompt('Скопируйте ссылку:',l))};
+auth.onAuthStateChanged(u=>{me=u;$('#auth').hidden=!!u;$('#app').hidden=!u;unsub.forEach(f=>f());unsub=[];clearInterval(hb);if(unM)unM();cur=null;adm=false;admL=0;ct={};pub=[];$('#gate').hidden=true;if(!u)return;
+const beat=()=>db.doc('users/'+u.uid).set({lastSeen:TS()},{merge:true});beat();hb=setInterval(beat,30000);
+unsub=[db.collection('users').onSnapshot(s=>{peers={};s.forEach(d=>peers[d.id]={id:d.id,...d.data()});gate();drawList();drawHead();rend();if(tab=='admin')adRender()}),
+db.collection('chats').where('members','array-contains',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>({id:d.id,...d.data(est)}));drawList();drawHead()}),
+db.collection('chats').where('public','==',true).onSnapshot(s=>{pub=s.docs.map(d=>({id:d.id,...d.data()}));drawList()},()=>{}),
+db.collection('users/'+u.uid+'/contacts').onSnapshot(s=>{ct={};s.forEach(d=>ct[d.id]=d.data().name);drawList();drawHead()},()=>{}),
+db.doc('meta/config').onSnapshot(d=>{cfg=d.data()||{};gate()},()=>{}),
+db.doc('admins/'+u.uid).onSnapshot(d=>{adm=d.exists;$('.nav [data-t=admin]').hidden=!adm;if(adm&&!admL){admL=1;unsub.push(db.collection('admins').onSnapshot(s=>{admSet=new Set(s.docs.map(x=>x.id))},()=>{}),db.collection('chats').onSnapshot(s=>{allC=s.docs.map(x=>({id:x.id,...x.data()}));if(tab=='admin')adRender()},()=>{}))}gate()},()=>{})];applyS()});
+function gate(){if(!me)return;const u=peers[me.uid]||{},bn=u.banned,mt=cfg.maint&&!adm;$('#gate').hidden=!(bn||mt);$('#gt').textContent=bn?'Ваш аккаунт заблокирован администратором.':'Идут технические работы. Загляните позже.';$('#bn').hidden=!cfg.motd;$('#bn').textContent='📢 '+(cfg.motd||'')}
+// ---- lists
+function drawList(){if(!me)return;const q=$('#q').value.toLowerCase().trim();let h='';
+if(tab=='contacts'){h=Object.keys(ct).map(id=>peers[id]).filter(p=>p&&match(p,q)).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<div class="it" data-p="${p.id}">${av(p)}<div class="tx"><b>${esc(nm(p))}${vb(p)}</b><span>@${esc(p.login||'')}</span></div></div>`).join('')||'<p class="empty">Контактов нет. Найдите человека по номеру в поиске, откройте его профиль (нажмите на имя в чате) и запишите.</p>'}
+else{const it=chats.map(c=>{if(c.type)return{c,e:{id:c.id,name:c.name,photo:c.photo,hue:c.hue,verified:c.verified}};const id=c.members.find(x=>x!=me.uid)||me.uid;return{c,e:peers[id]||{id,name:'…'},p:id}}).filter(x=>match(x.e,q)).sort((a,b)=>(b.c.lastAt?.toMillis?.()||0)-(a.c.lastAt?.toMillis?.()||0));
+h=it.map(x=>`<div class="it ${cur&&cur.id==x.c.id?'on':''}" data-c="${x.c.id}" data-p="${x.p||''}">${av(x.e)}<div class="tx"><b>${x.c.type=='channel'?'📢 ':x.c.type?'👥 ':''}${esc(nm(x.e))}${vb(x.e)}</b><span>${esc(x.c.last||'')}</span></div><small>${x.c.lastAt?fmt(x.c.lastAt.toDate()):''}</small></div>`).join('');
+if(q){const have=new Set(it.map(x=>x.p||x.c.id)),f=Object.values(peers).filter(u=>u.id!=me.uid&&!have.has(u.id)&&match(u,q)),g=pub.filter(c=>!have.has(c.id)&&(c.name||'').toLowerCase().includes(q));
+if(f.length||g.length)h+='<p class="empty" style="padding:8px">Найдено в Nimbo</p>'+f.map(u=>`<div class="it" data-p="${u.id}">${av(u)}<div class="tx"><b>${esc(nm(u))}${vb(u)}</b><span>@${esc(u.login||'')} · нажмите, чтобы написать</span></div></div>`).join('')+g.map(c=>`<div class="it" data-j="${c.id}">${av({id:c.id,name:c.name,photo:c.photo,hue:c.hue})}<div class="tx"><b>${c.type=='channel'?'📢':'👥'} ${esc(c.name)}</b><span>${c.members.length} уч. · нажмите, чтобы вступить</span></div></div>`).join('');
+else if(!it.length&&q.replace(/\D/g,'').length>6)h='<p class="empty">Человека с таким номером нет в Nimbo. Отправьте ему ссылку-приглашение 🔗</p>'}
+h=h||'<p class="empty">Чатов пока нет. Нажмите ✎, найдите человека или создайте группу.</p>'}
+$('#list').innerHTML=h}
+function drawPeople(){const q=($('#pq').value||'').toLowerCase().trim(),l=Object.values(peers).filter(u=>u.id!=me?.uid&&match(u,q));
+$('#plist').innerHTML=l.map(p=>`<div class="it" data-p="${p.id}">${av(p)}<div class="tx"><b>${esc(nm(p))}${vb(p)}</b><span>@${esc(p.login||'')} · ${online(p)?'в сети':'не в сети'}</span></div></div>`).join('')||`<p class="empty">${q.replace(/\D/g,'').length>6?'Нет пользователя с таким номером. Отправьте ему ссылку 🔗':'Никого не нашли'}</p>`}
+function drawHead(){if(!cur)return;const g=G_();let p;if(g){p={id:g.id,name:g.name,photo:g.photo,hue:g.hue,verified:g.verified};$('#hs').textContent=g.members.length+(g.type=='channel'?' подписчиков':' участников')}
+else{p=peers[cur.pid]||{id:cur.pid,name:'…'};const s=$('#hs');s.className=online(p)?'on':'';s.textContent=online(p)?'в сети':(!p.hideSeen&&p.lastSeen)?'был(а) в '+fmt(p.lastSeen.toDate()):(p.status||'')}
+$('#hav').innerHTML=av(p);$('#hn').innerHTML=esc(nm(p))+vb(p);const x=!!g&&!canPost(g);$('#f').hidden=x;$('#np').hidden=!x}
+$('#q').oninput=drawList;
+$('#list').onclick=e=>{const i=e.target.closest('.it');if(!i)return;const d=i.dataset;d.j?joinC(d.j):d.p?openP(d.p):d.c&&openC(d.c)};
+$('#dc').onclick=e=>{const i=e.target.closest('.it');if(!i)return;const d=i.dataset;$('#dlg').close();d.j?joinC(d.j):d.p&&openP(d.p)};
+$('#new').onclick=()=>D('Новое',`<div style="padding:8px 16px;display:grid;gap:10px"><button class="btn" onclick="fnd()">🔎 Найти человека по имени или номеру</button><button class="btn" onclick="mkd('group')">👥 Создать группу</button><button class="btn" onclick="mkd('channel')">📢 Создать канал</button><button class="btn t" onclick="brw()">🌐 Публичные группы и каналы</button></div>`);
+function fnd(){D('Найти',`<input id="pq" class="sr fld" placeholder="Имя, @логин или номер телефона" oninput="drawPeople()"><div id="plist" style="overflow:auto;flex:1;padding:0 8px"></div>`);drawPeople();$('#pq').focus()}
+function brw(){D('Публичные',`<div style="overflow:auto;flex:1;padding:0 8px">${pub.map(c=>`<div class="it" data-j="${c.id}">${av({id:c.id,name:c.name,photo:c.photo,hue:c.hue})}<div class="tx"><b>${c.type=='channel'?'📢':'👥'} ${esc(c.name)}</b><span>${c.members.length} уч. ${esc(c.desc||'')}</span></div></div>`).join('')||'<p class="empty">Публичных пока нет</p>'}</div>`)}
+function mkd(t){D(t=='channel'?'Новый канал':'Новая группа',`<div style="padding:8px 20px;display:grid;gap:8px"><input id="gn" class="fld s" placeholder="Название"><textarea id="gd" class="fld" placeholder="Описание"></textarea><label class="row"><span>Публичный (можно найти поиском)</span><input id="gp" type="checkbox"></label><button class="btn" onclick="mk('${t}')">Создать</button></div>`)}
+async function mk(t){const n=$('#gn').value.trim();if(!n)return T('Введите название');const r=db.collection('chats').doc();await r.set({type:t,name:n,desc:$('#gd').value.trim(),owner:me.uid,admins:[me.uid],members:[me.uid],public:$('#gp').checked,post:t=='channel'?'admins':'all',slow:0,hue:Math.floor(Math.random()*360),last:'Создано',lastAt:TS(),created:TS()});$('#dlg').close();openC(r.id)}
+const joinC=id=>db.doc('chats/'+id).update({members:AU(me.uid)}).then(()=>openC(id));
+// ---- chat
+const openP=pid=>{go('chats');openC([me.uid,pid].sort().join('_'),pid)};
+function openC(id,pid){cur={id,pid};if(unM)unM();editId=null;first=1;$('#ed').hidden=true;$('#app').classList.add('chat');view('ch');drawHead();drawList();
+unM=db.collection(`chats/${id}/msgs`).orderBy('at').limit(300).onSnapshot(s=>{msgs={};s.docs.forEach(d=>msgs[d.id]=d.data(est));if(!first&&s.docChanges().some(c=>c.type=='added'&&c.doc.data(est).from!=me.uid))beep();first=0;rend(1)});$('#t').focus()}
+function rend(sc){if(!cur)return;const b=$('#box'),g=G_(),bot=sc||b.scrollHeight-b.scrollTop-b.clientHeight<80;
+b.innerHTML=Object.entries(msgs).map(([id,m])=>{const mine=m.from==me.uid,del=mine||(g&&isGA(g)),p=peers[m.from]||{id:m.from,name:'…'};
+return `<div class="m ${mine?'me':''}" data-id="${id}">${g&&!mine?`<b style="font-size:12px;color:var(--p);display:block">${esc(nm(p))}</b>`:''}${esc(m.text)}<small>${m.at?fmt(m.at.toDate()):''}${m.edited?' · изменено':''}</small>${del?`<span class="act">${mine?'<a data-a="e">✎</a>':''}<a data-a="d">🗑</a></span>`:''}</div>`}).join('');if(bot)b.scrollTop=b.scrollHeight}
+$('#back').onclick=goBack;$('.hd').onclick=e=>{if(!e.target.closest('#back'))info()};
+$('#box').onclick=e=>{const m=e.target.closest('.m');if(!m)return;const a=e.target.dataset.a,id=m.dataset.id;
+if(!a){document.querySelectorAll('.m.sel').forEach(x=>x!=m&&x.classList.remove('sel'));m.classList.toggle('sel');return}
+if(a=='d'&&(!S.cd||confirm('Удалить сообщение?')))db.doc(`chats/${cur.id}/msgs/${id}`).delete();
+if(a=='e'){editId=id;$('#t').value=msgs[id].text;$('#ed').hidden=false;$('#t').focus()}};
+$('#ced').onclick=()=>{editId=null;$('#t').value='';$('#ed').hidden=true};
+$('#f').onsubmit=async e=>{e.preventDefault();const t=$('#t').value.trim();if(!t||!cur)return;const g=G_();
+if(cfg.maxLen&&t.length>cfg.maxLen)return T('Максимум '+cfg.maxLen+' символов');
+const lo=t.toLowerCase();if((cfg.bad||'').split(',').some(w=>(w=w.trim().toLowerCase())&&lo.includes(w)))return T('Сообщение содержит запрещённые слова');
+if(g){if(!canPost(g))return;if(g.slow&&!isGA(g)&&Date.now()-lastSend<g.slow*1000)return T('Медленный режим: '+g.slow+' с')}
+$('#t').value='';const r=db.collection(`chats/${cur.id}/msgs`);
+if(editId){const i=editId;editId=null;$('#ed').hidden=true;return r.doc(i).update({text:t,edited:true})}
+lastSend=Date.now();const b=db.batch();b.set(r.doc(),{from:me.uid,text:t,at:TS()});b.set(db.doc('chats/'+cur.id),g?{last:t,lastAt:TS()}:{members:[me.uid,cur.pid],last:t,lastAt:TS()},{merge:true});await b.commit()};
+$('#emo').innerHTML=['😀','😂','😍','😉','😎','🥳','👍','🙏','❤️','🔥','🎉','😢'].map(x=>`<button type="button">${x}</button>`).join('');
+$('#eb').onclick=()=>$('#emo').hidden=!$('#emo').hidden;
+$('#emo').onclick=e=>{if(e.target.tagName=='BUTTON'){$('#t').value+=e.target.textContent;$('#t').focus()}};
+// ---- tabs
+document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');b&&go(b.dataset.t)};
+function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+if(t=='profile')prof();else if(t=='settings')sett();else if(t=='admin'){if(adm)admP()}else{if($('#pn').style.display=='block')view(cur?'ch':'ph');drawList()}}
+// ---- info / contacts
+function info(){const g=G_();if(g)return gset(g.id);if(!cur)return;const p=peers[cur.pid]||{id:cur.pid,name:'…'},sv=ct[p.id]!==undefined;
+PN('Профиль',`<div style="text-align:center">${av(p,'big')}<h3 style="margin-top:10px">${esc(p.name)}${vb(p)}</h3><p style="color:var(--ov)">@${esc(p.login||'')}${p.status?' · '+esc(p.status):''}</p>${p.bio?`<p>${esc(p.bio)}</p>`:''}${!p.hidePhone&&p.phone?`<p>📞 +${esc(p.phone)}</p>`:''}</div>
+<h4>Контакт</h4><input id="cn" class="fld s" placeholder="Имя в ваших контактах" value="${esc(ct[p.id]||p.name||'')}"><button class="btn" onclick="svc('${p.id}')">${sv?'Сохранить имя':'📇 Записать в контакты'}</button>${sv?`<button class="btn t" onclick="rmc('${p.id}')">Удалить из контактов</button>`:''}<button class="btn t" onclick="openP('${p.id}')">💬 Написать</button>`)}
+const svc=id=>db.doc(`users/${me.uid}/contacts/${id}`).set({name:$('#cn').value.trim()||peers[id].name}).then(()=>{T('Контакт сохранён ✓');setTimeout(info,200)});
+const rmc=id=>db.doc(`users/${me.uid}/contacts/${id}`).delete().then(()=>setTimeout(info,200));
+// ---- profile
+function prof(){const u=peers[me.uid]||{id:me.uid,name:''};PN('Мой профиль',`<div style="text-align:center">${av(u,'big')}<div style="margin:12px"><button class="btn" onclick="pickImg(d=>db.doc('users/'+me.uid).set({photo:d},{merge:true}).then(prof))">🖼 Из галереи</button>${u.photo?`<button class="btn t" onclick="db.doc('users/'+me.uid).update({photo:DEL()}).then(prof)">Убрать фото</button>`:''}</div></div>
+<input id="pn_n" class="fld s" placeholder="Имя" value="${esc(u.name||'')}"><input id="pn_l" class="fld s" placeholder="Юзернейм" value="${esc(u.login||'')}"><p style="font-size:12px;color:var(--ov)">Юзернейм виден другим. Вход в аккаунт остаётся по прежнему логину.</p>
+<input id="pn_p" class="fld s" type="tel" placeholder="Номер телефона" value="${esc(u.phone||'')}"><input id="pn_s" class="fld s" placeholder="Статус (например: на работе 💼)" maxlength="40" value="${esc(u.status||'')}"><textarea id="pn_b" class="fld" placeholder="О себе" maxlength="200">${esc(u.bio||'')}</textarea>
+<label class="row"><span>Цвет аватарки (без фото)</span><input id="pn_h" type="range" min="0" max="360" value="${u.hue??hue(me.uid)}"></label><button class="btn" onclick="psave()">Сохранить профиль</button>`)}
+async function psave(){const u=peers[me.uid]||{},n=$('#pn_n').value.trim(),l=$('#pn_l').value.trim().toLowerCase().replace(/^@/,''),ph=$('#pn_p').value.replace(/\D/g,'');
+if(!n)return T('Введите имя');if(!/^[a-z0-9_.]{3,20}$/.test(l))return T('Юзернейм: 3–20 символов, латиница, цифры, _ .');if(ph&&(ph.length<10||ph.length>15))return T('Номер: 10–15 цифр');
+if(l!=u.login&&!(await db.collection('users').where('login','==',l).limit(1).get()).empty)return T('Этот юзернейм занят');
+await db.doc('users/'+me.uid).set({name:n,login:l,phone:ph,bio:$('#pn_b').value.trim().slice(0,200),status:$('#pn_s').value.trim().slice(0,40),hue:+$('#pn_h').value},{merge:true});T('Профиль сохранён ✓')}
+// ---- settings
+const R=(l,c)=>`<label class="row"><span>${l}</span>${c}</label>`,tg=(k,v)=>`<input type="checkbox" data-s="${k}" ${v?'checked':''}>`,tu=(k,v)=>`<input type="checkbox" data-u="${k}" ${v?'checked':''}>`,
+sel=(k,o)=>`<select class="fld s" style="width:auto" data-s="${k}">${o.map(([v,l])=>`<option value="${v}" ${S[k]==v?'selected':''}>${l}</option>`).join('')}</select>`;
+function sett(){const u=peers[me.uid]||{};PN('Настройки',`<h4>Внешний вид</h4>
+${R('Тема',sel('theme',[['auto','Системная'],['light','Светлая'],['dark','Тёмная']]))}${R('Акцентный цвет',`<input type="color" data-s="accent" value="${S.accent}">`)}
+${R('Размер текста',`<input type="range" data-s="fs" min="12" max="20" value="${S.fs}">`)}${R('Скругление сообщений',`<input type="range" data-s="rad" min="4" max="28" value="${S.rad}">`)}
+${R('Фон чата',sel('bg',[['','Обычный'],['linear-gradient(160deg,var(--pc),var(--s))','Градиент'],['linear-gradient(160deg,var(--sec),var(--s))','Мягкий градиент'],['color-mix(in srgb,var(--p) 8%,var(--s))','Оттенок']]))}
+${R('Компактные сообщения',tg('compact',S.compact))}
+<h4>Сообщения</h4>${R('Показывать время',tg('time',S.time))}${R('24-часовой формат',tg('h24',S.h24))}${R('Звук новых сообщений',tg('sound',S.sound))}${R('Подтверждать удаление',tg('cd',S.cd))}
+<h4>Приватность</h4>${R('Скрыть мой номер от поиска',tu('hidePhone',u.hidePhone))}${R('Скрыть «в сети» и «был(а)»',tu('hideSeen',u.hideSeen))}
+<h4>Аккаунт</h4><button class="btn" onclick="$('#inv').click()">🔗 Пригласить друзей</button><button class="btn t" onclick="S={...DS};localStorage.setItem('nimbo_s',JSON.stringify(S));applyS();sett()">Сбросить настройки</button>
+${adm?'':`<button class="btn t" onclick="claim()">🛡 Стать главным администратором</button>`}<button class="btn t" onclick="auth.signOut()">Выйти</button><button class="btn d" onclick="delacc()">Удалить аккаунт</button>`)}
+$('#pn').oninput=e=>{const t=e.target,k=t.dataset.s;if(k){S[k]=t.type=='checkbox'?+t.checked:t.type=='range'?+t.value:t.value;localStorage.setItem('nimbo_s',JSON.stringify(S));applyS();rend()}const u=t.dataset.u;if(u)db.doc('users/'+me.uid).set({[u]:t.checked},{merge:true})};
+async function claim(){try{await db.runTransaction(async t=>{if((await t.get(db.doc('meta/owner'))).exists)throw Error('Главный админ уже назначен');t.set(db.doc('meta/owner'),{uid:me.uid});t.set(db.doc('admins/'+me.uid),{at:TS()})});T('Вы — главный администратор 🛡');setTimeout(sett,300)}catch(x){T(x.message)}}
+async function delacc(){if(!confirm('Удалить аккаунт навсегда?'))return;try{await db.doc('users/'+me.uid).delete();await auth.currentUser.delete()}catch(x){T('Войдите заново и повторите: '+(x.code||x.message))}}
+// ---- groups & channels
+function gset(id){const c=chats.find(x=>x.id==id);if(!c)return;const ga=isGA(c),ow=c.owner==me.uid||adm;
+const ms=c.members.map(u=>{const p=peers[u]||{id:u,name:'…'};return `<div class="it" data-p="${u}">${av(p)}<div class="tx"><b>${esc(nm(p))}${u==c.owner?' 👑':(c.admins||[]).includes(u)?' ⭐':''}</b></div>${ga&&u!=c.owner&&u!=me.uid?`<button class="ib" title="Админ" onclick="event.stopPropagation();gm('${id}','${u}','a')">⭐</button><button class="ib" onclick="event.stopPropagation();gm('${id}','${u}','r')">✕</button>`:''}</div>`}).join('');
+PN(c.type=='channel'?'Канал':'Группа',`<div style="text-align:center">${av({id:c.id,name:c.name,photo:c.photo,hue:c.hue},'big')}${ga?`<div style="margin:12px"><button class="btn" onclick="pickImg(d=>db.doc('chats/${id}').update({photo:d}).then(()=>gset('${id}')))">🖼 Фото из галереи</button></div>`:`<h3>${esc(c.name)}${vb(c)}</h3><p>${esc(c.desc||'')}</p>`}</div>
+${ga?`<input id="gn_" class="fld s" value="${esc(c.name)}"><textarea id="gd_" class="fld" placeholder="Описание">${esc(c.desc||'')}</textarea>${R('Публичный (виден в поиске)',`<input id="gp_" type="checkbox" ${c.public?'checked':''}>`)}
+${R('Кто может писать',`<select id="gpo" class="fld s" style="width:auto"><option value="all" ${c.post!='admins'?'selected':''}>Все</option><option value="admins" ${c.post=='admins'?'selected':''}>Только админы</option></select>`)}${R('Медленный режим (сек)',`<input id="gs_" type="number" min="0" max="3600" class="fld s" style="width:90px" value="${c.slow||0}">`)}
+<button class="btn" onclick="gsave('${id}')">Сохранить</button><h4>Добавить участника</h4><input id="gad" class="fld s" placeholder="@логин или номер телефона"><button class="btn" onclick="gadd('${id}')">Добавить</button>`:''}
+<h4>Участники · ${c.members.length}</h4><div id="gl">${ms}</div><div style="margin-top:12px"><button class="btn t" onclick="gleave('${id}')">Покинуть</button>${ow?`<button class="btn d" onclick="gdel('${id}')">Удалить</button>`:''}</div>`);$('#pn').querySelector('#gl')&&($('#pn').querySelector('#gl').onclick=e=>{const i=e.target.closest('.it');i&&i.dataset.p&&i.dataset.p!=me.uid&&openP(i.dataset.p)})}
+const gsave=id=>db.doc('chats/'+id).update({name:$('#gn_').value.trim()||'Без названия',desc:$('#gd_').value.trim(),public:$('#gp_').checked,post:$('#gpo').value,slow:+$('#gs_').value||0}).then(()=>T('Сохранено ✓'));
+async function gm(id,u,a){const r=db.doc('chats/'+id),c=chats.find(x=>x.id==id);if(a=='a')await r.update({admins:(c.admins||[]).includes(u)?AR(u):AU(u)});else if(confirm('Удалить участника?'))await r.update({members:AR(u),admins:AR(u)});gset(id)}
+async function gadd(id){const q=$('#gad').value.trim().toLowerCase().replace(/^@/,''),d=q.replace(/\D/g,''),u=Object.values(peers).find(x=>x.login==q||(d.length>6&&(x.phone||'').endsWith(d)));if(!u)return T('Не найден');await db.doc('chats/'+id).update({members:AU(u.id)});T('Добавлен ✓');gset(id)}
+async function gleave(id){if(!confirm('Покинуть?'))return;await db.doc('chats/'+id).update({members:AR(me.uid),admins:AR(me.uid)});cur=null;view('ph');goBack()}
+async function purge(id){const s=await db.collection(`chats/${id}/msgs`).limit(400).get(),b=db.batch();s.forEach(d=>b.delete(d.ref));await b.commit()}
+async function gdel(id){if(!confirm('Удалить навсегда вместе с сообщениями?'))return;await purge(id);await db.doc('chats/'+id).delete();cur=null;view('ph');goBack()}
+// ---- admin
+const AA={v:id=>db.doc('users/'+id).set({verified:!peers[id].verified},{merge:true}),b:id=>confirm('Сменить блокировку?')&&db.doc('users/'+id).set({banned:!peers[id].banned},{merge:true}),
+a:id=>admSet.has(id)?db.doc('admins/'+id).delete():db.doc('admins/'+id).set({at:TS()}),r:id=>{const n=prompt('Новое имя',peers[id].name);n&&db.doc('users/'+id).set({name:n},{merge:true})},
+d:id=>confirm('Удалить профиль пользователя?')&&db.doc('users/'+id).delete(),o:id=>openP(id),gv:id=>db.doc('chats/'+id).update({verified:!allC.find(c=>c.id==id).verified}),
+gd:async id=>{if(confirm('Удалить чат вместе с сообщениями?')){await purge(id);db.doc('chats/'+id).delete()}},go:id=>{go('chats');openC(id,allC.find(c=>c.id==id)?.members?.find(x=>x!=me.uid))}};
+function admP(){const tb=[['ov','Обзор'],['us','Люди'],['ch','Чаты'],['bc','Объявление'],['sv','Сервер'],['ru','Правила']];
+PN('🛡 Админ-панель',`<div class="tabs">${tb.map(([k,l])=>`<button class="btn ${as==k?'':'t'}" onclick="as='${k}';admP()">${l}</button>`).join('')}</div>${as=='us'||as=='ch'?'<input id="aq" class="fld s" placeholder="Поиск" oninput="adRender()">':''}<div id="adb"></div>`);adRender()}
+function adRender(){const b=$('#adb');if(!b||tab!='admin')return;const q=($('#aq')?.value||'').toLowerCase(),U=Object.values(peers),n=Date.now();
+if(as=='ov'){const c=[[U.length,'пользователей'],[U.filter(x=>x.lastSeen&&n-x.lastSeen.toMillis()<70000).length,'сейчас онлайн'],[U.filter(x=>x.createdAt&&n-x.createdAt.toMillis()<864e5).length,'новых за сутки'],[U.filter(x=>x.banned).length,'заблокировано'],[U.filter(x=>x.verified).length,'с галочкой'],[admSet.size,'админов'],[allC.filter(x=>!x.type).length,'личных чатов'],[allC.filter(x=>x.type=='group').length,'групп'],[allC.filter(x=>x.type=='channel').length,'каналов']];
+b.innerHTML=`<div class="cds">${c.map(([v,l])=>`<div class="cd"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
+else if(as=='us')b.innerHTML=U.filter(u=>match(u,q)).map(u=>`<div class="it">${av(u)}<div class="tx"><b>${esc(u.name||'')}${vb(u)}${admSet.has(u.id)?' 🛡':''}${u.banned?' 🚫':''}</b><span>@${esc(u.login||'')} · +${esc(u.phone||'—')}</span></div><span class="ac"><a title="Галочка" onclick="AA.v('${u.id}')">✔</a><a title="Бан" onclick="AA.b('${u.id}')">🚫</a><a title="Админ" onclick="AA.a('${u.id}')">🛡</a><a title="Имя" onclick="AA.r('${u.id}')">✎</a><a title="Написать" onclick="AA.o('${u.id}')">💬</a><a title="Удалить" onclick="AA.d('${u.id}')">🗑</a></span></div>`).join('');
+else if(as=='ch')b.innerHTML=allC.filter(c=>c.type&&(c.name||'').toLowerCase().includes(q)).map(c=>`<div class="it">${av({id:c.id,name:c.name,photo:c.photo,hue:c.hue})}<div class="tx"><b>${c.type=='channel'?'📢':'👥'} ${esc(c.name)}${vb(c)}</b><span>${(c.members||[]).length} уч. · ${c.public?'публичный':'закрытый'}</span></div><span class="ac"><a onclick="AA.gv('${c.id}')">✔</a><a onclick="AA.go('${c.id}')">👁</a><a onclick="AA.gd('${c.id}')">🗑</a></span></div>`).join('')||'<p class="empty">Групп и каналов нет</p>';
+else if(as=='bc'&&!b.dataset.f){b.dataset.f=1;b.innerHTML=`<p>Баннер сверху для всех пользователей:</p><textarea id="bc_t" class="fld">${esc(cfg.motd||'')}</textarea><button class="btn" onclick="cfgSet({motd:$('#bc_t').value.trim()})">Опубликовать</button><button class="btn t" onclick="$('#bc_t').value='';cfgSet({motd:''})">Убрать</button>`}
+else if(as=='sv'&&!b.dataset.f){b.dataset.f=1;b.innerHTML=`${R('Закрыть регистрацию',`<input id="sv_r" type="checkbox" ${cfg.regClosed?'checked':''}>`)}${R('Технические работы (вход только админам)',`<input id="sv_m" type="checkbox" ${cfg.maint?'checked':''}>`)}${R('Макс. длина сообщения (0 — без лимита)',`<input id="sv_l" type="number" min="0" class="fld s" style="width:90px" value="${cfg.maxLen||0}">`)}<p>Запрещённые слова через запятую:</p><textarea id="sv_b" class="fld">${esc(cfg.bad||'')}</textarea><button class="btn" onclick="cfgSet({regClosed:$('#sv_r').checked,maint:$('#sv_m').checked,maxLen:+$('#sv_l').value||0,bad:$('#sv_b').value.trim()})">Сохранить</button>`}
+else if(as=='ru'&&!b.dataset.f){b.dataset.f=1;b.innerHTML=`<p style="font-size:13px">Чтобы админ-функции были защищены на сервере, вставьте это в Firebase → Firestore → Rules и нажмите Publish:</p><pre>${esc(RULES)}</pre><button class="btn" onclick="navigator.clipboard.writeText(RULES).then(()=>T('Скопировано ✓'))">Копировать правила</button>`}}
+const cfgSet=o=>db.doc('meta/config').set(o,{merge:true}).then(()=>T('Сохранено ✓'),x=>T(x.message));
+</script></body></html>
